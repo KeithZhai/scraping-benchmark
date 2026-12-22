@@ -329,7 +329,9 @@ const PROVIDERS = {
       const result = (json.results || [])[0];
       if (!result) {
         const err = (json.errors || [])[0];
-        throw new Error(`[${res.status}] ${(err && err.error) || "No result returned."}`);
+        // Target status goes in the text: export-site-data.mjs drops dead URLs by matching "HTTP 404".
+        const target = err && err.status ? ` (HTTP ${err.status})` : "";
+        throw new Error(`[${res.status}] ${(err && err.error) || "No result returned."}${target}`);
       }
 
       if (typeof result.text !== "string" || result.text.length === 0) {
@@ -577,7 +579,7 @@ function printHelp() {
   --fail-on-rate-limit    Stop on the first 429 response: no retry, no new rows started, partial results written, exit code 2
   --out-dir <path>        Output directory (default: ./results/<provider>-<timestamp>)
 
-Auth: WEBCRAWLER_API_KEY, FIRECRAWL_API_KEY, CONTEXT_DEV_API_KEY (context-dev), JINA_API_KEY, CRAWL4AI_API_KEY, SPIDER_API_KEY or CRAWLBASE_TOKEN or DEEPSEEK_API_KEY env var, depending on --provider.`);
+Auth: WEBCRAWLER_API_KEY, FIRECRAWL_API_KEY, CONTEXT_DEV_API_KEY (context-dev), JINA_API_KEY, CRAWL4AI_API_KEY, SPIDER_API_KEY or CRAWLBASE_TOKEN or DEEPSEEK_API_KEY or TINYFISH_API_KEY env var, depending on --provider.`);
 }
 
 // -------------------- dataset --------------------
